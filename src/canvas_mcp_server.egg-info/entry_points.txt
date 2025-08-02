@@ -1,0 +1,2 @@
+[console_scripts]
+canvas-mcp-server = src.canvas_server:main

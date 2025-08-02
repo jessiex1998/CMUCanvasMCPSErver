@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canvas-mcp-server"
+version = "0.1.0"
+description = "MCP server for Canvas LMS integration"
+authors = [{name = "Aksh Gaur", email = "asgaur@cmu.edu"}]
+dependencies = [
+    "mcp>=1.0.0",
+    "httpx>=0.25.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+]
+requires-python = ">=3.10"
+
+[project.scripts]
+canvas-mcp-server = "src.canvas_server:main"

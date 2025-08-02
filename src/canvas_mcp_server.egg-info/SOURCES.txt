@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/__init__.py
+src/canvas_api.py
+src/canvas_server.py
+src/canvas_mcp_server.egg-info/PKG-INFO
+src/canvas_mcp_server.egg-info/SOURCES.txt
+src/canvas_mcp_server.egg-info/dependency_links.txt
+src/canvas_mcp_server.egg-info/entry_points.txt
+src/canvas_mcp_server.egg-info/requires.txt
+src/canvas_mcp_server.egg-info/top_level.txt

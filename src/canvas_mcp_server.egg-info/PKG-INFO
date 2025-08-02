@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: canvas-mcp-server
+Version: 0.1.0
+Summary: MCP server for Canvas LMS integration
+Author-email: Aksh Gaur <asgaur@cmu.edu>
+Requires-Python: >=3.10
+Requires-Dist: mcp>=1.0.0
+Requires-Dist: httpx>=0.25.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: pydantic>=2.0.0
