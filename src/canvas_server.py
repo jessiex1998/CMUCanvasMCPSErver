@@ -4,6 +4,7 @@
 import asyncio
 import json
 import os
+import sys
 from typing import Any, Sequence
 from dotenv import load_dotenv
 
@@ -107,6 +108,61 @@ class CanvasMCPServer:
                         "required": ["course_id", "assignment_id"],
                     },
                 ),
+                types.Tool(
+                    name="get_grades",
+                    description="Get grades for all courses or a specific course",
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "course_id": {
+                                "type": "string",
+                                "description": "Canvas course ID (optional - if not provided, gets grades for all courses)",
+                            },
+                        },
+                        "required": [],
+                    },
+                ),
+                types.Tool(
+                    name="get_calendar_events",
+                    description="Get calendar events within a date range",
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "start_date": {
+                                "type": "string",
+                                "description": "Start date in ISO format (optional)",
+                            },
+                            "end_date": {
+                                "type": "string",
+                                "description": "End date in ISO format (optional)",
+                            },
+                        },
+                        "required": [],
+                    },
+                ),
+                types.Tool(
+                    name="get_announcements",
+                    description="Get announcements for a course or all courses",
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "course_id": {
+                                "type": "string",
+                                "description": "Canvas course ID (optional - if not provided, gets announcements for all courses)",
+                            },
+                        },
+                        "required": [],
+                    },
+                ),
+                types.Tool(
+                    name="get_course_activity_stream",
+                    description="Get recent activity across all courses",
+                    inputSchema={
+                        "type": "object",
+                        "properties": {},
+                        "required": [],
+                    },
+                ),
             ]
         
         @self.server.call_tool()
@@ -139,6 +195,22 @@ class CanvasMCPServer:
                     result = await self.canvas_api.get_assignment_details(
                         arguments["course_id"], arguments["assignment_id"]
                     )
+                
+                elif name == "get_grades":
+                    course_id = arguments.get("course_id") if arguments else None
+                    result = await self.canvas_api.get_grades(course_id)
+                
+                elif name == "get_calendar_events":
+                    start_date = arguments.get("start_date") if arguments else None
+                    end_date = arguments.get("end_date") if arguments else None
+                    result = await self.canvas_api.get_calendar_events(start_date, end_date)
+                
+                elif name == "get_announcements":
+                    course_id = arguments.get("course_id") if arguments else None
+                    result = await self.canvas_api.get_announcements(course_id)
+                
+                elif name == "get_course_activity_stream":
+                    result = await self.canvas_api.get_course_activity_stream()
                     
                 else:
                     raise ValueError(f"Unknown tool: {name}")

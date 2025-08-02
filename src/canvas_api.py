@@ -1,4 +1,7 @@
-"""Canvas API client for interacting with Canvas LMS."""
+async def close(self):
+        """Close the HTTP client."""
+        await self.client.aclose()
+        """Canvas API client for interacting with Canvas LMS."""
 
 import os
 from typing import Dict, List, Any, Optional
@@ -93,6 +96,51 @@ class CanvasAPI:
         """Get detailed information about a specific assignment."""
         return await self._make_request(f"/courses/{course_id}/assignments/{assignment_id}")
     
-    async def close(self):
-        """Close the HTTP client."""
-        await self.client.aclose()
+    async def get_grades(self, course_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Get grades for all courses or a specific course."""
+        if course_id:
+            # Get assignments with grades for specific course
+            assignments = await self._make_request(f"/courses/{course_id}/assignments", 
+                                                 {"include": ["submission"]})
+            return assignments
+        else:
+            # Get grades across all courses
+            enrollments = await self._make_request("/users/self/enrollments", 
+                                                 {"include": ["current_grading_period_scores", "total_scores"]})
+            return enrollments
+    
+    async def get_calendar_events(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Get calendar events within a date range."""
+        params = {"type": "event"}
+        if start_date:
+            params["start_date"] = start_date
+        if end_date:
+            params["end_date"] = end_date
+        
+        return await self._make_request("/calendar_events", params)
+    
+    async def get_discussion_topics(self, course_id: str) -> List[Dict[str, Any]]:
+        """Get discussion topics for a course."""
+        return await self._make_request(f"/courses/{course_id}/discussion_topics")
+    
+    async def get_announcements(self, course_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Get announcements for a course or all courses."""
+        if course_id:
+            return await self._make_request(f"/courses/{course_id}/discussion_topics", 
+                                          {"only_announcements": "true"})
+        else:
+            # Get announcements across all courses
+            return await self._make_request("/announcements")
+    
+    async def get_assignment_submissions(self, course_id: str, assignment_id: str) -> List[Dict[str, Any]]:
+        """Get submissions for a specific assignment."""
+        return await self._make_request(f"/courses/{course_id}/assignments/{assignment_id}/submissions/self")
+    
+    async def get_course_modules(self, course_id: str) -> List[Dict[str, Any]]:
+        """Get course modules and their items."""
+        return await self._make_request(f"/courses/{course_id}/modules", 
+                                      {"include": ["items", "content_details"]})
+    
+    async def get_course_activity_stream(self) -> List[Dict[str, Any]]:
+        """Get recent activity across all courses."""
+        return await self._make_request("/users/self/activity_stream")
